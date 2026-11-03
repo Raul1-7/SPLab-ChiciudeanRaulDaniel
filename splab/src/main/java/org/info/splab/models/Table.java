@@ -8,6 +8,7 @@ import org.info.splab.Element;
 import org.info.splab.Visitor;
 
 @Entity
+@jakarta.persistence.Table(name = "BookTable")
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
