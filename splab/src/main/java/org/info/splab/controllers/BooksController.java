@@ -2,6 +2,7 @@ package org.info.splab.controllers;
 
 import org.info.splab.commands.*;
 import org.info.splab.models.Book;
+import org.info.splab.observer.AllBooksSubject;
 import org.info.splab.services.BooksService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,10 +19,12 @@ public class BooksController {
 
     private final BooksService booksService;
     private final CommandExecutor commandExecutor;
+    private final AllBooksSubject allBooksSubject;
 
-    public BooksController(BooksService booksService, CommandExecutor commandExecutor) {
+    public BooksController(BooksService booksService, CommandExecutor commandExecutor, AllBooksSubject allBooksSubject) {
         this.booksService = booksService;
         this.commandExecutor = commandExecutor;
+        this.allBooksSubject = allBooksSubject;
     }
 
     @GetMapping
@@ -41,16 +44,23 @@ public class BooksController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Book not found");
     }
 
-    @PostMapping
-    public ResponseEntity<Map<String, String>> createBook(@RequestBody Book book) {
-        CreateBookCommand command = new CreateBookCommand(booksService, book);
-        String requestId = commandExecutor.executeAsync(command);
+//    @PostMapping
+//    public ResponseEntity<Map<String, String>> createBook(@RequestBody Book book) {
+//        CreateBookCommand command = new CreateBookCommand(booksService, book);
+//        String requestId = commandExecutor.executeAsync(command);
+//
+//        return ResponseEntity.status(HttpStatus.ACCEPTED).body(Map.of(
+//                "message", "Request accepted for asynchronous processing",
+//                "requestId", requestId,
+//                "statusUrl", "/books/requests/" + requestId
+//        ));
+//    }
 
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(Map.of(
-                "message", "Request accepted for asynchronous processing",
-                "requestId", requestId,
-                "statusUrl", "/books/requests/" + requestId
-        ));
+    @PostMapping
+    public String newBook(@RequestBody Book newBookRequest) {
+        Book book = booksService.create(newBookRequest);
+        allBooksSubject.add(book);
+        return "Book saved [" + book.getId() + "] " + book.getTitle();
     }
 
     @PutMapping("/{id}")
