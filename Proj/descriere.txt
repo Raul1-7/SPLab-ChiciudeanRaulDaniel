@@ -1,0 +1,31 @@
+SOC Incident Response Playbook
+
+Intr-un SOC (Security Operations Center), cand se declanseaza o alerta critica
+(ex: Ransomware Detected, Phishing Campaign, Brute-Force Attack), analistul urmeaza
+un playbook impartit pe fazele standard NIST/SANS: Triage, Containment, Eradication,
+Recovery. Fiecare etapa contine pasi concreti, comenzi SIEM/EDR, diagrame de retea
+si praguri de escaladare.
+
+Structura arborelui (Composite):
+Playbook -> ResponsePhase (poate contine sub-faze) -> frunze:
+  - ActionStep: description, cliCommand, estimatedMinutes
+  - EscalationAlert: condition, targetTeam
+  - NetworkDiagram: diagramUrl
+
+Playbook are: title, severityLevel (LOW, MEDIUM, HIGH, CRITICAL).
+ResponsePhase are: phaseName.
+
+Sabloane folosite:
+  - Composite: structura arborescenta playbook / faze / pasi
+  - Visitor: PlaybookRenderVisitor (view) si PlaybookSummaryVisitor (summary)
+
+Functionalitati:
+  <add>     POST /playbooks
+            POST /playbooks/{id}/phases
+            POST /phases/{id}/phases
+            POST /phases/{id}/steps, /phases/{id}/alerts, /phases/{id}/diagrams
+  <view>    GET /playbooks/{id}/view - afiseaza pasii ordonati pe faze
+  <summary> GET /playbooks/{id}/summary - timp total SLA (suma estimatedMinutes),
+            numar pasi tehnici, numar escaladari, numar diagrame
+
+Tehnologii: Java, Spring Boot (REST API), Spring Data JPA, H2, interfata web HTML + JavaScript.
